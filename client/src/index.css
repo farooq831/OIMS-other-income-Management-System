@@ -1,0 +1,309 @@
+@import 'tailwindcss';
+
+/* Calm teal palette, high contrast (white on brand-700 and darker passes WCAG AA).
+   Fonts come from the operating system (nothing loaded from the internet). */
+@theme {
+  --font-sans: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --color-brand-50: #effaf8;
+  --color-brand-100: #d3f1ec;
+  --color-brand-200: #a7e3d9;
+  --color-brand-300: #6fcfc0;
+  --color-brand-600: #0d8a7e;
+  --color-brand-700: #0b7067;
+  --color-brand-800: #0c5a54;
+  --color-brand-900: #0b4440;
+  --color-brand-950: #062b28;
+  --color-ink: #14221f;
+  --color-muted: #5b6b68;
+  --color-line: #e2e9e7;
+  --color-edge: #c8d5d2;
+  --color-canvas: #f6f8f8;
+  --shadow-soft: 0 1px 2px rgb(16 32 30 / 0.04), 0 4px 14px rgb(16 32 30 / 0.05);
+}
+
+/* Every box in the page may shrink below its content, so a wide table scrolls inside its own box
+   instead of making the whole page scroll sideways on a phone or a small tablet. */
+main,
+main section,
+main .grid > *,
+main .flex > * {
+  min-width: 0;
+}
+
+@layer base {
+  html {
+    font-size: 16px;
+    color: var(--color-ink);
+    background: var(--color-canvas);
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    min-height: 100vh;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-brand-600);
+    outline-offset: 2px;
+  }
+}
+
+/* ---------- printing ---------- */
+#print-root {
+  display: none;
+}
+
+@media print {
+  #root,
+  .no-print {
+    display: none !important;
+  }
+  #print-root {
+    display: block;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+}
+
+/* Receipts print on one C5 sheet (162 x 229 mm, HP 4015n, plain paper): a student copy on top and an
+   office copy below. Pure CSS, so the strict content security policy stays intact. */
+@page receipt-c5 {
+  size: 162mm 229mm;
+  margin: 0;
+}
+.receipt {
+  page: receipt-c5;
+  color: #000;
+  background: #fff;
+  font-family: Arial, 'Segoe UI', sans-serif;
+  font-size: 9.5pt;
+  line-height: 1.3;
+  width: 162mm;
+}
+.receipt .r-copy {
+  min-height: 100mm;
+  padding: 7mm 9mm 3mm;
+  break-inside: avoid;
+}
+.receipt .r-head {
+  display: flex;
+  align-items: center;
+  gap: 4mm;
+}
+.receipt .r-logo {
+  width: 21mm;
+  height: auto;
+  flex: none;
+}
+.receipt .r-logo-wide {
+  width: 34mm;
+}
+.receipt .r-head-text {
+  flex: 1;
+  text-align: center;
+}
+/* A thin line between the SKANS logo and the campus name keeps the heading tidy. */
+.receipt .r-logo-wide + .r-head-text {
+  border-left: 1px solid #000;
+  padding: 1mm 0 1mm 4mm;
+}
+.receipt .r-title {
+  font-size: 12.5pt;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.receipt .r-tel {
+  margin-top: 0.5mm;
+  font-size: 9pt;
+}
+.receipt .r-copy-label {
+  flex: none;
+  align-self: flex-start;
+  border: 1px solid #000;
+  padding: 0.5mm 2mm;
+  font-size: 7.5pt;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.receipt .r-banner {
+  margin: 2.5mm 0 2mm;
+  border-top: 1.5px solid #000;
+  border-bottom: 0.5px solid #000;
+  padding: 1mm 0;
+  text-align: center;
+  font-size: 11.5pt;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.receipt .r-label {
+  display: block;
+  font-size: 7pt;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.receipt .r-meta {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+.receipt .r-right {
+  text-align: right;
+}
+.receipt .r-number {
+  display: block;
+  font-size: 16pt;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+}
+.receipt .r-student {
+  display: flex;
+  gap: 7mm;
+  margin-top: 2mm;
+  border-top: 0.5px solid #000;
+  border-bottom: 0.5px solid #000;
+  padding: 1.5mm 0;
+}
+.receipt .r-student > div:nth-child(2) {
+  flex: 1;
+}
+.receipt .r-strong {
+  font-weight: 700;
+}
+.receipt .r-books {
+  margin-top: 2mm;
+}
+.receipt .r-line {
+  margin-top: 0.7mm;
+  font-size: 10pt;
+  break-inside: avoid;
+}
+/* The tidy receipts (CBE papers, ACCA notes, short courses): the items are a small table with more air. */
+.receipt-tidy .r-student {
+  margin-top: 3.5mm;
+  padding: 2.5mm 0;
+}
+.receipt-tidy .r-papers {
+  margin-top: 4mm;
+}
+.receipt-tidy .r-papers-head,
+.receipt-tidy .r-papers-row {
+  display: grid;
+  grid-template-columns: 12mm minmax(0, 1fr);
+  column-gap: 4mm;
+  align-items: baseline;
+}
+.receipt-tidy .r-papers--code .r-papers-head,
+.receipt-tidy .r-papers--code .r-papers-row {
+  grid-template-columns: 27mm minmax(0, 1fr);
+}
+.receipt-tidy .r-papers--date .r-papers-head,
+.receipt-tidy .r-papers--date .r-papers-row {
+  grid-template-columns: 27mm minmax(0, 1fr) 30mm;
+}
+.receipt-tidy .r-papers--bills .r-papers-head,
+.receipt-tidy .r-papers--bills .r-papers-row {
+  grid-template-columns: 38mm minmax(0, 1fr) 34mm;
+}
+.receipt-tidy .r-papers--items .r-papers-head,
+.receipt-tidy .r-papers--items .r-papers-row {
+  grid-template-columns: 12mm minmax(0, 1fr) 34mm;
+}
+/* Scrap sale: a tighter layout so that up to 6 items fit one sheet. */
+.receipt-compact .r-banner {
+  margin: 1.5mm 0 1mm;
+}
+.receipt-compact .r-student {
+  margin-top: 2mm;
+  padding: 1.2mm 0;
+}
+.receipt-compact .r-papers {
+  margin-top: 2mm;
+}
+.receipt-compact .r-papers-head {
+  padding-bottom: 0.8mm;
+}
+.receipt-compact .r-papers--items .r-papers-row {
+  padding: 0.35mm 0;
+  font-size: 9.5pt;
+  line-height: 1.2;
+}
+.receipt-compact .r-bottom {
+  margin-top: 2.5mm;
+}
+.receipt-compact .r-copy {
+  padding: 4mm 9mm 2mm;
+}
+.receipt-compact .r-logo-wide {
+  width: 30mm;
+}
+.receipt-tidy .r-papers-head {
+  border-bottom: 0.5px solid #000;
+  padding-bottom: 1.2mm;
+  font-size: 7pt;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.receipt-tidy .r-papers-row {
+  padding: 1.6mm 0;
+  border-bottom: 0.4px dotted #000;
+  font-size: 10pt;
+  break-inside: avoid;
+}
+.receipt-tidy .r-papers-head span:last-child:not(:nth-child(2)),
+.receipt-tidy .r-date {
+  text-align: right;
+  white-space: nowrap;
+}
+.receipt-tidy .r-bottom {
+  margin-top: 4.5mm;
+}
+.receipt .r-bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 6mm;
+  margin-top: 3mm;
+}
+.receipt .r-total {
+  flex: none;
+  min-width: 52mm;
+  border: 1.5px solid #000;
+  padding: 1.2mm 3mm;
+  text-align: right;
+}
+.receipt .r-total-amount {
+  display: block;
+  font-size: 16pt;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.receipt .r-foot {
+  margin-top: 3mm;
+  border-top: 0.5px solid #000;
+  padding-top: 1.5mm;
+}
+.receipt .r-center {
+  text-align: center;
+}
+.receipt .r-address {
+  margin-top: 0.8mm;
+  font-size: 7.5pt;
+}
+.receipt .r-cut {
+  margin: 0 9mm;
+  border-top: 1px dashed #000;
+  text-align: center;
+  font-size: 6.5pt;
+  line-height: 1;
+}
+
+/* Our own show/hide eye is used instead of the browser's built-in one (it showed two eyes). */
+input::-ms-reveal,
+input::-ms-clear {
+  display: none;
+}

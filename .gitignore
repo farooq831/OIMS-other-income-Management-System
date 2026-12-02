@@ -1,0 +1,62 @@
+# ---------------------------------------------------------------
+# OIMS .gitignore: secrets and real data must NEVER be committed.
+# ---------------------------------------------------------------
+
+# Secrets: only .env.example (placeholders) is committed
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Real data: uploaded payment pictures, bills, mail
+data/
+
+# Database dumps and backups
+*.dump
+*.backup
+*.bak
+*.sql
+*.sql.gz
+backups/
+*_backups/
+
+# Private files
+Course codes.xlsx
+*sign-in*sheet*
+*signin*sheet*
+*PRIVATE*
+*private*.txt
+manual/
+
+# Dependencies and build output
+node_modules/
+dist/
+build/
+.vite/
+
+# Test output
+coverage/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Editor and OS files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local Claude Code settings
+.claude/settings.local.json

@@ -1,0 +1,56 @@
+{
+  "name": "skans-booking",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "SKANS book and page printing orders for VU campuses ZITM and UIHS",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "workspaces": [
+    "shared",
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c blue,green \"npm run dev -w server\" \"npm run dev -w client\"",
+    "dev:demo": "concurrently -k -n api,web -c magenta,green \"npm run dev:demo -w server\" \"npm run dev -w client\"",
+    "build": "npm run build -w client",
+    "start": "npm run start -w server",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "migrate": "npm run migrate -w server",
+    "seed": "npm run seed -w server",
+    "seed:owner": "npm run seed:owner -w server",
+    "seed:demo": "npm run seed:demo -w server",
+    "seed:demo:empty": "npm run seed:demo:empty -w server",
+    "demo:clear": "npm run demo:clear -w server",
+    "import:courses": "npm run import:courses -w server",
+    "inspect:courses": "npm run inspect:courses -w server",
+    "backup": "node scripts/backup.mjs",
+    "db:backup": "node scripts/db-backup.mjs",
+    "db:setup": "node scripts/db-setup.mjs"
+  },
+  "dependencies": {
+    "pg": "8.23.1"
+  },
+  "overrides": {
+    "uuid": "11.1.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.64.1",
+    "concurrently": "10.0.6",
+    "eslint": "10.12.0",
+    "eslint-config-prettier": "10.1.8",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.13.0",
+    "prettier": "3.9.10",
+    "supertest": "7.3.1",
+    "vitest": "4.1.12"
+  }
+}

@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Lint, unit tests and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          # Throwaway database that exists only for this run. No real data.
+          POSTGRES_PASSWORD: ci-only-postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      # Dummy values for CI only. Real values live in .env on the server and are never committed.
+      NODE_ENV: test
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_NAME: skans_booking
+      DB_TEST_NAME: skans_booking_test
+      DB_APP_USER: skans_app
+      DB_APP_PASSWORD: ci-only-app-password-0001
+      DB_MIGRATOR_USER: skans_migrator
+      DB_MIGRATOR_PASSWORD: ci-only-migrator-password-0001
+      JWT_SECRET: ci-only-jwt-secret-not-used-anywhere-else-0001
+      CSRF_SECRET: ci-only-csrf-secret-not-used-anywhere-else-0001
+      UPLOAD_DIR: ./data/uploads
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install packages
+        run: npm ci
+
+      - name: Create database users and databases (same as npm run db:setup)
+        env:
+          PGPASSWORD: ci-only-postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 <<SQL
+          CREATE ROLE skans_migrator LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT PASSWORD '$DB_MIGRATOR_PASSWORD';
+          CREATE ROLE skans_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT PASSWORD '$DB_APP_PASSWORD';
+          CREATE DATABASE skans_booking OWNER skans_migrator ENCODING 'UTF8' TEMPLATE template0;
+          CREATE DATABASE skans_booking_test OWNER skans_migrator ENCODING 'UTF8' TEMPLATE template0;
+          REVOKE ALL ON DATABASE skans_booking FROM PUBLIC;
+          REVOKE ALL ON DATABASE skans_booking_test FROM PUBLIC;
+          GRANT CONNECT ON DATABASE skans_booking TO skans_app;
+          GRANT CONNECT ON DATABASE skans_booking_test TO skans_app;
+          SQL
+          for db in skans_booking skans_booking_test; do
+            psql -h 127.0.0.1 -U postgres -d "$db" -v ON_ERROR_STOP=1 <<SQL
+          REVOKE ALL ON SCHEMA public FROM PUBLIC;
+          GRANT USAGE ON SCHEMA public TO skans_app;
+          ALTER DEFAULT PRIVILEGES FOR ROLE skans_migrator IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO skans_app;
+          ALTER DEFAULT PRIVILEGES FOR ROLE skans_migrator IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO skans_app;
+          SQL
+          done
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit and API tests
+        run: npm test
+
+      - name: Build
+        run: npm run build

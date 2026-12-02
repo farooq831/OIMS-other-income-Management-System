@@ -1,0 +1,38 @@
+name: Bug report
+description: Something does not work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! **Do not paste passwords, real student names, phone numbers or payment pictures.**
+        For a security problem, use the Security tab instead (see SECURITY.md).
+  - type: dropdown
+    id: section
+    attributes:
+      label: Section
+      options: [Book Sales, Short Courses, ACCA Notes, CBE Unfreeze Paper, Canteen, Scrap Sale, Deposits, Reports, Accounts / sign-in, Other]
+    validations:
+      required: true
+  - type: dropdown
+    id: role
+    attributes:
+      label: Your role
+      options: [Staff, Campus admin, Accountant, Master, Owner]
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you do?
+      placeholder: "1. Opened New order\n2. Typed ...\n3. Pressed Ctrl+Enter"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot (practice data only)
