@@ -56,7 +56,8 @@ money is tracked from the counter all the way to the accountant.
 
 <img src="docs/images/demo.gif" alt="Short demo: sign in, take an order with the keyboard, print the receipt, send a deposit, accountant approves, open a report" width="85%">
 
-▶️ **[Watch the full 90-second demo](DEMO_VIDEO_URL)**
+▶️ **[Watch the full demo video (36 s)](docs/media/oims-demo.webm)**: a staff member signs in and takes an
+order with the keyboard, then the order list, the admin's deposits and the accountant's deposits and reports.
 
 </div>
 

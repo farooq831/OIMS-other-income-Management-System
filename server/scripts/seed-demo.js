@@ -4,7 +4,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { PAYMENT_METHODS, ROLES } from '@skans/shared';
+import { MODULES, PAYMENT_METHODS, ROLES } from '@skans/shared';
 import { config } from '../src/config.js';
 import { createDb, dropSchema, migrateLatest } from '../src/db/knex.js';
 import { hashPassword } from '../src/services/auth.js';
@@ -107,7 +107,9 @@ async function seedDemo(db) {
         must_change_password: false,
       })
       .returning('*');
-    if (u.role !== 'master') await db('user_modules').insert({ user_id: row.id, module_key: 'books' });
+    // Practice accounts work in every section, so each screen has something to show.
+    const modules = u.role === ROLES.MASTER ? [] : Object.keys(MODULES);
+    if (modules.length) await db('user_modules').insert(modules.map((k) => ({ user_id: row.id, module_key: k })));
     users[u.username] = {
       id: row.id,
       username: row.username,
@@ -116,6 +118,7 @@ async function seedDemo(db) {
       campusId: row.campus_id,
       teamId: row.team_id,
       campusCode: u.campus,
+      modules,
     };
   }
   const codes = await importCourseCodes(db, path.join(projectRoot, 'Course codes.xlsx'));
@@ -216,13 +219,8 @@ async function runPracticeWorkflow(db, users) {
   // The accountant has checked most transfers and collected older cash from one staff member.
   const accounting = createAccountingService(db);
   const accountant = reqFor('accountant');
-  const transfers = await db('payments').where({ method: 'bank_transfer' }).orderBy('received_at').pluck('id');
-  // Every payment is saved as checked by the person who took it; one transfer shows a problem as an example.
-  if (transfers.length)
-    await accounting.verifyPayment(accountant, transfers[0], {
-      decision: 'rejected',
-      note: 'Not in the bank statement yet',
-    });
+  // Every payment is saved as checked by the person who took it (the accountant no longer records
+  // transfer problems, DECISIONS.md 117-119).
   const oldCash = await db('payments')
     .where({ method: 'cash', received_by: users['zitm.staff1'].id })
     .whereNull('cash_handover_id')
